@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>市兵衛の谷 ― 常源寺ものがたり</title>
+<style>
+  :root{
+    --bg:#141c1a; --ink:#eef0e8; --sub:#a9b8ad;
+    --gold:#e0a96a; --line:#33463e; --card:#1b2622;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; color:var(--ink);
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 9px),
+      linear-gradient(180deg,#1b2824,#0e1412);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","MS PMincho",serif;
+    line-height:1.9; -webkit-text-size-adjust:100%; min-height:100vh;
+  }
+  .wrap{max-width:680px; margin:0 auto; padding:18px 18px 170px}
+  .back{
+    display:inline-block; font-size:16px; color:var(--ink); text-decoration:none;
+    border:1px solid var(--line); border-radius:30px; padding:8px 20px; background:rgba(0,0,0,.35);
+  }
+  /* 本の表紙 */
+  .book{position:relative; width:min(64vw,300px); aspect-ratio:148/210; margin:26px auto 8px}
+  .book .edge{position:absolute; top:2%; left:-3.5%; width:5%; height:96%;
+    background:repeating-linear-gradient(90deg,#d8cfbd 0 1px,#a99f8c 1px 2px); border-radius:3px 0 0 3px;
+    box-shadow:-2px 4px 10px rgba(0,0,0,.5)}
+  .book .cover{position:absolute; inset:0; border-radius:3px 6px 6px 3px; overflow:hidden; background:#2f4a4a;
+    box-shadow:0 14px 30px rgba(0,0,0,.6), 0 2px 4px rgba(0,0,0,.6)}
+  .book .cover img{position:absolute; inset:0; width:100%; height:100%; display:block; object-fit:cover}
+  .book .author{position:absolute; left:8%; bottom:4%; color:#fbf1e0; font-weight:700;
+    font-size:min(4.2vw,19px); letter-spacing:.2em; text-shadow:0 1px 8px rgba(0,0,0,.8)}
+  .series{text-align:center; color:var(--gold); font-weight:700; letter-spacing:.3em; margin-top:26px; font-size:17px}
+  h1{text-align:center; font-size:min(7vw,32px); margin:4px 0 0; letter-spacing:.08em; font-weight:700; white-space:nowrap}
+  .subtitle{text-align:center; color:var(--sub); font-size:17px; letter-spacing:.08em}
+  .desc{font-size:17px; margin:18px 0 22px; line-height:2}
+  .playall{
+    display:block; width:100%; margin:0 0 24px; padding:16px; font-size:18px; font-family:inherit; font-weight:700;
+    background:linear-gradient(180deg,#ebb978,#cf8f4c); color:#2a1d10; border:none; border-radius:40px; letter-spacing:.12em;
+    box-shadow:0 4px 14px rgba(0,0,0,.4);
+  }
+  .list{list-style:none; margin:0 0 26px; padding:0}
+  .list li{
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    margin-bottom:10px; padding:12px 14px; display:flex; align-items:center; gap:12px; cursor:pointer;
+  }
+  .list li.now{border-color:var(--gold)}
+  .list .no{font-size:14px; color:var(--gold); min-width:56px}
+  .list .ttl{flex:1; font-size:17px}
+  .list .mark{font-size:13px; color:var(--gold); visibility:hidden}
+  .list li.now .mark{visibility:visible}
+  article{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:22px 20px; margin-bottom:20px; scroll-margin-top:12px; overflow:hidden}
+  article h2{font-size:20px; margin:0 0 12px; font-weight:600}
+  article p{margin:0 0 1em; font-size:17px; text-indent:1em; line-height:2.2}
+  article p.q{text-indent:0}
+  article p.sep{text-align:center; text-indent:0; letter-spacing:1em; color:var(--sub)}
+  article rt{font-size:.55em; color:var(--sub)}
+  article.now{border-color:var(--gold)}
+  article p{transition:background-color .8s, box-shadow .8s; border-radius:6px}
+  article p.reading{background:rgba(240,190,120,.13); box-shadow:0 0 0 8px rgba(240,190,120,.13)}
+  .readbtn{
+    font-family:inherit; font-size:15px; padding:6px 16px; border-radius:18px;
+    border:1px solid var(--gold); background:transparent; color:var(--gold); margin-bottom:12px;
+  }
+  footer{font-size:13px; color:var(--sub); text-align:center; margin-top:28px; line-height:1.9}
+  footer .back{margin-top:16px}
+  .player{
+    position:fixed; left:0; right:0; bottom:0; background:rgba(20,15,26,.96);
+    border-top:1px solid var(--line); padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  }
+  .player .in{max-width:680px; margin:0 auto}
+  .player .head{display:flex; align-items:center; gap:8px; margin-bottom:6px}
+  .player .now-ttl{flex:1; min-width:0; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink)}
+  .player .ctrl{display:flex; align-items:center; gap:10px}
+  .player button{
+    font-family:inherit; font-size:18px; width:46px; height:40px; border-radius:8px;
+    border:1px solid var(--line); background:var(--card); color:var(--ink);
+  }
+  .player button.main{background:var(--gold); color:#2a120a; border:none; width:58px}
+  .player button.sm{width:auto; height:32px; padding:0 10px; font-size:13px; white-space:nowrap}
+  .player button.sm[aria-pressed="true"]{border-color:var(--gold); color:var(--gold)}
+  .player input[type=range]{flex:1; min-width:0; accent-color:var(--gold)}
+  .player .time{font-size:12px; color:var(--sub); min-width:76px; text-align:right}
+  .player .msg{font-size:12px; color:var(--gold); min-height:1em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/roudoku_riaru_hondana/">‹ 本棚にもどす</a>
+
+  <div class="book" aria-label="市兵衛の谷　常源寺ものがたりの表紙">
+    <div class="edge"></div>
+    <div class="cover"><img src="images/ichibee_no_tani.png" alt="夜明け前の谷と、旗をかかげて川べりを行く騎馬の武将。題字「市兵衛の谷 常源寺ものがたり」、作 中島義健" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='ichibee_no_tani.png'}"></div>
+  </div>
+
+  <div class="series">常源寺ものがたり　第二話</div>
+  <h1>市兵衛の谷</h1>
+  <div class="subtitle">常源寺ものがたり</div>
+
+  <p class="desc">常源寺を開いた戦国の武将、相木市兵衛の生涯をたどる五つの朗読です。「はじめに」で時代とお話を紹介し、第一話から第五話まで続けて流れます。</p>
+
+  <button class="playall" id="playall">▶ 本をひらいて　読む・聞く</button>
+
+  <ul class="list" id="list"></ul>
+
+  <div id="texts"></div>
+
+  <footer>
+    この朗読は、相木市兵衛について残された記録や言い伝え<br>（「常源寺 時を越えて」の「相木市兵衛物語」など）をもとにした創作です。<br>
+    場面や会話は、資料に残る言い伝えから思いえがいたものです。<br>
+    <a class="back" href="/roudoku_riaru_hondana/">‹ 本棚にもどす</a>
+  </footer>
+</div>
+
+<div class="player">
+  <div class="in">
+    <div class="head">
+      <div class="now-ttl" id="nowttl">「本をひらいて　読む・聞く」で続けて聞けます</div>
+      <button class="sm" id="sleep" aria-label="おやすみタイマー" aria-pressed="false">☾ タイマー</button>
+      <button class="sm" id="cont" aria-label="続けて再生" aria-pressed="true">連続</button>
+    </div>
+    <div class="ctrl">
+      <button id="prev" aria-label="前の話">⏮</button>
+      <button id="play" class="main" aria-label="再生">▶</button>
+      <button id="next" aria-label="次の話">⏭</button>
+      <input type="range" id="seek" min="0" max="100" value="0" step="0.1" aria-label="再生位置">
+      <span class="time" id="time">0:00 / 0:00</span>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+</div>
+
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+const EPISODES = [{"id": "r00", "no": "序", "title": "はじめに", "text": ["市兵衛の谷（いちべえのたに）。常源寺（じょうげんじ）ものがたり。", "南相木（みなみあいき）村の常源寺は、天文（てんぶん）十九年、西暦千五百五十年に開かれたと伝えられています。寺を開いた人、開基（かいき）と呼ばれるのは、相木市兵衛常喜（あいきいちべえじょうき）。この谷を治めた、戦国の武将です。", "市兵衛が生きた時代、佐久（さく）の地は、岩村田（いわむらだ）に本拠をおく大井（おおい）氏が、古くから治めていました。相木の一族は、依田（よだ）の流れをくむ家で、大井氏に仕え、山深い谷を守る家として、力をつけていきました。", "ところが、天文のなかごろ、甲斐（かい）の武田晴信（たけだはるのぶ）、のちの信玄（しんげん）が、たびたび佐久へ兵を進めてきます。大井氏は敗れ、佐久の国衆（くにしゅう）たちは、戦って滅びるか、武田に従うかの選択を迫られました。", "市兵衛は、武田に従う道を選びました。その後、晴信の厚い信頼を受けて、田口（たぐち）の城をあずかり、永禄（えいろく）四年の、川中島の戦いにも加わったと伝えられています。そして領地の谷には寺を建て、後の世まで残る、祈りの場を開いたのです。", "この朗読帖は、残された記録や言い伝えをもとに、市兵衛の生涯を、物語として描いたものです。会話や心の動きなど、多くは創作であることを、お断りしておきます。", "第一話、「大井の家の宿老（しゅくろう）」では、主家に仕えながら、谷のゆくすえを案じる市兵衛を。第二話、「甲斐の風」では、武田の侵攻を前にした、苦しい決断を。第三話、「甲府への道」では、甲府へおもむき、晴信と向き合った日を描きます。第四話、「谷に寺を」では、常源寺を開くに至った、市兵衛の祈りを。そして第五話、「後の世（のちのよ）の人へ」では、川中島ののち、晩年の市兵衛が谷に残したものを、たどります。", "シリーズの一冊目、「鐘のひびき」で語られた寺のはじまりを、こんどは、寺を建てた人の側から見つめます。どうぞ、谷を渡る風の音とともに、お聞きください。"]}, {"id": "r01", "no": "一", "title": "大井の家の宿老", "text": ["第一話。大井の家の宿老（しゅくろう）。", "天文十年をすぎたころ、相木（あいき）の谷は、まだ深い森に包まれていました。千曲川（ちくまがわ）へそそぐ細い川に沿って、わずかな畑と家が点々と並び、人びとは山のめぐみと、やせた土からとれる、稗（ひえ）や粟（あわ）で、暮らしを立てていました。", "この谷を治めていたのが、相木の一族です。依田（よだ）の流れをくむ家で、岩村田（いわむらだ）の大井（おおい）氏に仕え、佐久の東の山あいを守る役目を、になっていました。その当主が、相木市兵衛（あいきいちべえ）です。", "市兵衛は、ときおり谷をはなれ、岩村田の館へ、馬を走らせました。大井の殿の前に出て、谷のようす、年貢のこと、となりの国のうわさを伝えるのです。家中では、古くから仕える宿老として重んじられ、殿も、市兵衛の話には、よく耳をかたむけました。", "けれども、館からの帰り道、市兵衛の顔は、いつも晴れませんでした。", "「甲斐（かい）の武田が、また兵を集めているそうだ」", "そんな話が、峠をこえて聞こえてくるようになっていたのです。甲斐の国では、若い晴信（はるのぶ）が、父の信虎（のぶとら）を国から追い出し、新しい当主になったばかりでした。その目が、北の信濃へ向いていることは、だれの目にも明らかでした。", "谷にもどると、市兵衛は馬をおり、畑のあぜに立つ年寄りに、声をかけました。", "「今年の粟は、どうだ」", "「へえ、まずまずでごぜえます。殿さまのおかげで、ここしばらくは、戦（いくさ）もなく」", "年寄りは、日に焼けた顔で、にっこり笑いました。その笑顔を見て、市兵衛は、胸のおくが、しめつけられるような気がしました。", "この谷の暮らしは、ほんのわずかなことで崩れてしまう。ひとたび戦になれば、若い者は兵にとられ、畑は荒れ、家は焼かれる。谷のおくへ逃げこんでも、冬をこす食べ物がなければ、人は生きてはいけない。", "その夜、市兵衛は、囲炉裏（いろり）のそばで、長いあいだ、火を見つめていました。", "主家である大井氏への恩は深い。けれども、自分がほんとうに守らねばならないのは、何なのか。家の名か。主君への忠義か。それとも、この谷で生きる、人びとの暮らしか。", "外では、谷を渡る風が、杉のこずえを鳴らしていました。その音は、これからおとずれる嵐の、前ぶれのようにも聞こえたのです。"]}, {"id": "r02", "no": "二", "title": "甲斐の風", "text": ["第二話。甲斐（かい）の風。", "天文十二年。ついに、武田の軍勢が、佐久へ、なだれこんできました。", "長窪（ながくぼ）の城にこもった、大井貞清（おおいさだきよ）は、よく戦いましたが、甲斐の大軍の前に、ついに城を明けわたしました。その知らせは、佐久の国衆（くにしゅう）たちのあいだに、野火（のび）のように広がりました。", "相木の館にも、家臣たちが集まりました。", "「殿、谷の入り口をかため、最後まで戦いましょう。この山深い谷なら、甲斐の兵も、たやすくは攻めこめませぬ」", "若い家臣が声をあげると、何人もがうなずきました。けれども、古くから仕える老臣が、静かに首をふりました。", "「たしかに、しばらくは持ちこたえられよう。だが、そのあいだに畑は荒れ、冬が来る。武田は急がぬ。谷が飢える（うえる）のを、待てばよいのだ」", "館の中は、しんと静まりかえりました。", "市兵衛は目を閉じて、みなの言葉を聞いていました。戦えば、名は残るかもしれない。けれども、谷の人びとは、どうなるのか。従えば、裏切り者と、そしられるかもしれない。けれども、谷の暮らしは、守れるかもしれない。", "やがて、市兵衛は目を開きました。", "「武田に、従う」", "ざわめきが起こりました。市兵衛は手をあげて、それを静めました。", "「大井の殿への恩は、生涯忘れぬ。だが、わしがこの谷をあずかっているのは、谷に生きる者たちを守るためだ。わし一人の名のために、この谷を焼くわけにはいかぬ」", "武田に従うには、しるしが要りました。身内を、人質（ひとじち）として差し出すのが、この時代のならいだったのです。その役目を引き受けたのは、市兵衛の弟でした。", "「兄上（あにうえ）、わたしが、甲府へまいります。兄上は、谷を守ってください」", "出立（しゅったつ）の朝、谷には霧が、たちこめていました。馬にまたがった弟は、一度だけふり返り、兄に向かって、深く頭を下げました。市兵衛は、その姿が霧の向こうに消えるまで、じっと見送っていました。", "相木が武田に従ったという話は、たちまち、佐久じゅうに広まりました。陰（かげ）で悪く言う者も、いたことでしょう。市兵衛は、それを黙って受けとめました。", "その秋、谷の畑では、いつもの年と同じように、粟の穂が、重く垂れていました。刈り入れをする人びとの姿を、市兵衛は館の上から、いつまでも見つめていたといいます。"]}, {"id": "r03", "no": "三", "title": "甲府への道", "text": ["第三話。甲府（こうふ）への道。", "武田に従った翌年の春、市兵衛は、甲府へ向かいました。新しい主君、武田晴信に、みずから、目通り（めどおり）するためです。", "谷を出て峠をこえ、八ヶ岳（やつがたけ）の、すそ野を南へくだる道は、雪どけの水で、ぬかるんでいました。供（とも）の者は、ほんの数人。荷の中には、谷でとれた品々と、相木の家に伝わる、一振り（ひとふり）の太刀（たち）が、おさめられていました。", "甲府の、躑躅ヶ崎（つつじがさき）の館は、思っていたよりも、質素（しっそ）なつくりでした。広間（ひろま）に通されると、上座（かみざ）に、まだ二十代の、若い当主がすわっていました。鋭い目が、まっすぐに、市兵衛を見すえます。", "「相木市兵衛、遠いところを、よう来た」", "「佐久の山おくより、まかりこしました」", "晴信は、しばらく黙って、市兵衛を見ていましたが、やがて口を開きました。", "「そなたは、なぜ戦わずに、降った（くだった）。命が、惜しかったか」", "広間の空気が、ぴんと張りつめました。市兵衛は顔を上げ、静かに答えました。", "「命は、惜しゅうございます。されど、それは、わしの命ではなく、谷に暮らす者たちの命にございます。谷の民（たみ）が、安んじて（やすんじて）、畑を耕せること。それだけを願いに、まいりました。そのためならば、この市兵衛、身をくだいて、お仕えいたします」", "晴信は、ふっと口もとを、ゆるめました。", "「民を守れぬ者に、兵は守れぬ。そなたのような者こそ、わしは欲しい」", "市兵衛は、持ってきた太刀を、差し出しました。それは、相木の家が、これから武田とともに歩むという、誓い（ちかい）のしるしでした。晴信はそれを受け取り、相木の谷の所領（しょりょう）を、これまでどおり、市兵衛にまかせると、約束しました。市兵衛もまた、起請文（きしょうもん）と呼ばれる誓いの書に名を記し、神仏（しんぶつ）にかけて、忠節（ちゅうせつ）を誓いました。", "館を下がると、廊下の向こうに、見なれた姿がありました。人質として、甲府にいる弟です。", "「兄上」", "「達者（たっしゃ）で、いたか」", "言葉は、それだけでした。けれども二人には、それで、十分でした。", "帰り道、峠の上で、市兵衛は馬を止めました。ふり返ると、甲府の盆地が、かすみの中に広がり、前を向けば、八ヶ岳の向こうに、なつかしい、佐久の山なみが見えていました。", "谷の平和は、まだ始まったばかりだ。これを守りぬくのが、わしの、つとめだ。", "市兵衛は、手綱（たづな）を、にぎりなおし、谷へ向かう道を、ゆっくりと、くだっていきました。"]}, {"id": "r04", "no": "四", "title": "谷に寺を", "text": ["第四話。谷に寺を。", "武田の家臣となった市兵衛は、晴信の、厚い信頼を受けました。騎馬（きば）八十騎を、ひきいる身となり、佐久の、田口（たぐち）の城を、あずけられたと伝えられています。", "けれども、それは、戦（いくさ）の日々の始まりでもありました。信濃の、あちこちで、武田の旗のもと、市兵衛は、兵をひきいて戦いました。手柄（てがら）を立てるたびに、ほめられもしました。しかし戦場には、敵も味方も、多くの者が倒れていきました。その中には、相木の谷から連れていった、若者たちも、いたのです。", "戦から帰ると、市兵衛は、谷の家々を、たずねて歩きました。息子をなくした母親は、何も言わずに、頭を下げるだけでした。市兵衛には、かける言葉が、見つかりませんでした。", "ある晩、市兵衛は、ひとり、谷の奥の、高みに立っていました。月の光が、川の流れを、白く照らしています。", "谷を守るために、わしは、武田に従った。だが、谷を守るために、谷の者を、死なせている。この重さを、わしは、どこに置けばよいのか。", "市兵衛の心に浮かんだのは、一つの願いでした。この谷に、寺を建てよう。亡くなった者たちの、魂（たましい）を、なぐさめ、残された者たちが、手を合わせられる場所を。敵も味方もなく、ここで生き、ここで死んだ、すべての者のために。", "天文十九年、西暦千五百五十年。市兵衛は、開山（かいさん）として、節香徳忠禅師（せっこうとくちゅうぜんじ）を、谷に迎えました。", "禅師は、谷を見わたすと、静かに言いました。", "「よい谷ですな。山に抱かれ（いだかれ）、水の音が、絶えぬ」", "「わしは、多くの命を、奪って（うばって）まいりました。その罪ほろぼしになるとは、思っておりませぬ。ただ、この谷の者たちが、心を寄せる場所を、残したいのです」", "禅師は、ゆっくりと、うなずきました。", "「寺というものは、建てた者のために、あるのではありませぬ。百年、二百年の、のちに、この谷に生きる人のために、あるのです。あなたの、そのお気持ちは、きっと届きましょう」", "こうして谷に開かれた寺は、常源寺（じょうげんじ）と、名づけられました。", "本堂（ほんどう）の、木の香りが、ただようなか、谷の人びとが集まり、はじめての、読経（どきょう）の声が響きました。市兵衛は、いちばん後ろの、板の間（いたのま）にすわり、目を閉じて、手を合わせていました。", "その胸の中で、ずっと張りつめていたものが、少しだけ、ほどけていくような気がしたといいます。"]}, {"id": "r05", "no": "五", "title": "後の世の人へ", "text": ["第五話。後の世（のちのよ）の人へ。", "永禄（えいろく）四年の秋。北信濃の、川中島で、武田と、上杉（うえすぎ）の大軍が、ぶつかりました。のちに、川中島の戦いのなかでも、いちばん激しかったと、語りつがれる戦いです。", "市兵衛は、上杉の陣を、背後からつく、別働隊（べつどうたい）に加わり、夜の山道を進んだと、伝えられています。戦いは、多くの命をのみこみ、武田の家中からも、名のある武将が、いく人も、討ち死に（うちじに）しました。市兵衛の、ひとり娘、千代（ちよ）の夫も、そのひとりでした。", "戦のあと、市兵衛は、善光寺（ぜんこうじ）のあたりの守りを、まかされました。焼けた村々をめぐり、人びとの暮らしを、立て直すのが、そのつとめでした。いまもその地には、「相木通り（あいきどおり）」という名が、残っているといいます。", "このころ、市兵衛には、心をゆるせる友がいました。同じ信濃の出で、武田に仕えた、真田幸隆（さなだゆきたか）です。二人は、山国（やまぐに）に生きる者どうし、多くを語らずとも、通じ合うものがありました。", "年を重ねるにつれ、市兵衛は、しばしば、相木の谷へ、もどるようになりました。常源寺の石段をのぼり、本堂の前に立つと、谷を渡る風が、白くなった髪を、なでていきます。", "ある日、寺の、小僧（こぞう）が、市兵衛に、たずねました。", "「殿さまは、たくさんの戦で、手柄を立てられたと、聞きました。いちばんの、お手柄は、何でございますか」", "市兵衛は、しばらく考えてから、笑って答えました。", "「手柄などというものは、いずれ忘れられる。だがな、この谷で、今年も、粟（あわ）が実り、子どもらが笑っておる。わしにとっては、それが、いちばんだ」", "そして、谷を見わたしながら、こう言ったといいます。", "「いつか、わしのことを知らぬ者たちが、この寺で、手を合わせる日が来るだろう。そのとき、この谷が、穏やか（おだやか）であれば、それでよい。後の世の人よ。どうか、この谷を、大切にしてくれ」", "永禄十年、市兵衛は、その生涯を閉じたとされています。五十二歳であったと、伝えられます。", "やがて、相木の一族は、戦国の大きなうねりの中で、谷を去ってゆきました。けれども、寺は残りました。火事にあい、建てなおされ、そのたびに、谷の人びとの手で守りつがれて、四百七十年あまりの時を、こえてきたのです。", "今日も、常源寺の鐘は、谷にひびいています。その音の中に、遠い日の市兵衛の願いが、静かに、息づいているのかもしれません。"]}];
+
+/* 本文：（よみがな）をふりがなにする */
+const SPECIAL=[["躑躅ヶ崎（つつじがさき）","躑躅ヶ崎","つつじがさき"],["八ヶ岳（やつがたけ）","八ヶ岳","やつがたけ"],["市兵衛の谷（いちべえのたに）","市兵衛の谷","いちべえのたに"],["後の世（のちのよ）","後の世","のちのよ"],["相木通り（あいきどおり）","相木通り","あいきどおり"],["抱かれ（いだかれ）","抱かれ","いだかれ"],["奪って（うばって）","奪って","うばって"],["降った（くだった）","降った","くだった"],["飢える（うえる）","飢える","うえる"],["安んじて（やすんじて）","安んじて","やすんじて"],["穏やか（おだやか）","穏やか","おだやか"],["一振り（ひとふり）","一振り","ひとふり"],["目通り（めどおり）","目通り","めどおり"],["討ち死に（うちじに）","討ち死に","うちじに"],["誓い（ちかい）","誓い","ちかい"]];
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function ruby(s){
+  s=esc(s);
+  SPECIAL.forEach(([a,b,r])=>{s=s.split(a).join("<ruby>"+b+"<rt>"+r+"</rt></ruby>");});
+  return s.replace(/([一-龥々]+)（([ぁ-ゖー]+)）/g,"<ruby>$1<rt>$2</rt></ruby>");
+}
+function toHtml(text){
+  return text.map(p=>{
+    if(p==="＊")return '<p class="sep">＊</p>';
+    return '<p'+(/^[「（]/.test(p)?' class="q"':'')+'>'+ruby(p)+'</p>';
+  }).join("");
+}
+
+const audio=document.getElementById('audio');
+const list=document.getElementById('list');
+const texts=document.getElementById('texts');
+const playBtn=document.getElementById('play');
+const seek=document.getElementById('seek');
+const timeEl=document.getElementById('time');
+const nowttl=document.getElementById('nowttl');
+const msg=document.getElementById('msg');
+const urls={};
+let cur=-1, cont=true;
+
+EPISODES.forEach((ep,i)=>{
+  const li=document.createElement('li');
+  li.innerHTML=`<span class="no">${ep.no}</span><span class="ttl">${ep.title}</span><span class="mark">♪ 再生中</span>`;
+  li.onclick=()=>{ load(i,true); };
+  list.appendChild(li);
+
+  const art=document.createElement('article');
+  art.id='ep'+i;
+  art.innerHTML=`<h2>${ep.no}　${ep.title}</h2><button class="readbtn">▶ この話を聞く</button>`+toHtml(ep.text);
+  art.querySelector('.readbtn').onclick=()=>{ load(i,true); };
+  texts.appendChild(art);
+});
+
+/* 音声のありか：リポジトリのいちばん上か audio フォルダ。なければ、この端末に入れておいたMP3 */
+function idbGet(k){return new Promise(res=>{try{const r=indexedDB.open("ichibee-no-tani",1);
+  r.onupgradeneeded=()=>r.result.createObjectStore("audio");
+  r.onsuccess=()=>{try{const q=r.result.transaction("audio").objectStore("audio").get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);}catch(e){res(null)}};
+  r.onerror=()=>res(null);}catch(e){res(null)}});}
+async function findAudio(ep){
+  if(urls[ep.id]!==undefined)return urls[ep.id];
+  for(const u of [ep.id+".mp3","audio/"+ep.id+".mp3",ep.id+".mp3.mp3","../audio/"+ep.id+".mp3","../"+ep.id+".mp3.mp3","../audio/"+ep.id+".mp3.mp3"]){
+    try{const r=await fetch(u,{method:"HEAD",cache:"no-store"});if(r.ok)return urls[ep.id]=u;}catch(e){}
+  }
+  const b=await idbGet(ep.id);
+  return urls[ep.id]=b?URL.createObjectURL(b):null;
+}
+
+function fmt(t){ if(!isFinite(t)) return '0:00'; const m=Math.floor(t/60), s=Math.floor(t%60); return m+':'+String(s).padStart(2,'0'); }
+
+function mark(){
+  [...list.children].forEach((li,i)=>li.classList.toggle('now',i===cur));
+  [...texts.children].forEach((a,i)=>a.classList.toggle('now',i===cur));
+}
+
+/* はじめから最後まで続けて再生する */
+async function load(i, autoplay){
+  if(i<0 || i>=EPISODES.length) return;
+  cur=i; setupParas(); userScrollAt=0; msg.textContent='';
+  const ep=EPISODES[i];
+  nowttl.textContent=ep.no+'　'+ep.title;
+  document.getElementById('ep'+i).scrollIntoView({behavior:'smooth', block:'start'});
+  userScrollAt=Date.now()-3500;
+  mark();
+  const u=await findAudio(ep);
+  if(cur!==i) return;
+  if(!u){ audio.removeAttribute('src'); playBtn.textContent='▶'; msg.textContent='この話の音声はまだ入っていません（'+ep.id+'.mp3）'; return; }
+  audio.src=u;
+  if(autoplay){ audio.play().catch(()=>{}); }
+}
+
+document.getElementById('playall').onclick=()=>{ load(0,true); };
+playBtn.onclick=()=>{
+  if(cur<0){ load(0,true); return; }
+  if(audio.paused) audio.play().catch(()=>{}); else audio.pause();
+};
+document.getElementById('prev').onclick=()=>{ load(Math.max(0,cur-1),true); };
+document.getElementById('next').onclick=()=>{ if(cur<EPISODES.length-1) load(cur+1,true); };
+document.getElementById('cont').onclick=function(){
+  cont=!cont; this.setAttribute('aria-pressed',cont);
+  msg.textContent=cont?'終わったら次の話へ進みます':'一話ずつ止まります';
+};
+
+audio.addEventListener('play', ()=>{ playBtn.textContent='⏸'; });
+audio.addEventListener('pause', ()=>{ playBtn.textContent='▶'; });
+/* 音声に合わせて：読んでいる段落をうっすら明るくし、画面の上から3分の1あたりに保ってゆっくり送る */
+let followP=-1, userScrollAt=0, touching=false, paras=[], lens=[], total=0;
+window.addEventListener('touchstart',()=>{touching=true; userScrollAt=Date.now();},{passive:true});
+window.addEventListener('touchmove',()=>{userScrollAt=Date.now();},{passive:true});
+window.addEventListener('touchend',()=>{touching=false; userScrollAt=Date.now();},{passive:true});
+window.addEventListener('wheel',()=>{userScrollAt=Date.now();},{passive:true});
+function setupParas(){
+  document.querySelectorAll('article p.reading').forEach(e=>e.classList.remove('reading'));
+  paras=cur<0?[]:[...document.getElementById('ep'+cur).querySelectorAll('p')];
+  lens=paras.map(e=>e.textContent.length+6); total=lens.reduce((x,y)=>x+y,0); followP=-1;
+}
+function where(){                      /* いま読んでいる段落と、その段落の中のどのあたりか */
+  let pos=audio.currentTime/audio.duration*total, k=0;
+  while(k<paras.length-1 && pos>lens[k]){ pos-=lens[k]; k++; }
+  return [k, Math.min(1,Math.max(0,pos/lens[k]))];
+}
+function follow(){
+  requestAnimationFrame(follow);
+  if(cur<0 || !paras.length || !audio.duration) return;
+  const [k,f]=where();
+  if(k!==followP){
+    if(followP>=0 && paras[followP]) paras[followP].classList.remove('reading');
+    paras[k].classList.add('reading'); followP=k;
+  }
+  if(audio.paused || touching || Date.now()-userScrollAt<5000) return;   /* 一時停止中・指で動かしたあと5秒は止める */
+  const r=paras[k].getBoundingClientRect();
+  const diff=(r.top+r.height*f)-window.innerHeight/3;
+  if(Math.abs(diff)<1) return;
+  const step=Math.abs(diff)>window.innerHeight ? diff : diff*0.06;     /* 遠く離れていたら一度に戻る */
+  window.scrollBy(0, step);
+}
+requestAnimationFrame(follow);
+audio.addEventListener('timeupdate', ()=>{
+  if(audio.duration){ seek.value=audio.currentTime/audio.duration*100; }
+  timeEl.textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);
+});
+seek.addEventListener('input', ()=>{ if(audio.duration) audio.currentTime=seek.value/100*audio.duration; });
+audio.addEventListener('ended', ()=>{
+  if(SLEEP[sleepIdx]===-1){ resetSleep(); playBtn.textContent='▶'; msg.textContent='おやすみなさい'; return; }
+  if(cont && cur<EPISODES.length-1){ load(cur+1,true); }
+  else if(cur>=EPISODES.length-1){ playBtn.textContent='▶'; nowttl.textContent='『市兵衛の谷』おわりまで聞きました'; }
+});
+
+/* おやすみタイマー */
+const SLEEP=[0,15,20,30,-1];
+let sleepIdx=0, deadline=null, fading=null;
+const sleepBtn=document.getElementById('sleep');
+function resetSleep(){ sleepIdx=0; deadline=null; showSleep(); }
+function showSleep(){
+  const m=SLEEP[sleepIdx]; sleepBtn.setAttribute('aria-pressed',m!==0);
+  sleepBtn.textContent=m===0?'☾ タイマー':m===-1?'☾ この話まで':'☾ 残り'+fmt(Math.max(0,deadline-Date.now())/1000);
+}
+function checkSleep(){
+  if(!deadline||fading) return;
+  if(Date.now()>=deadline){
+    if(audio.paused){ resetSleep(); return; }
+    let v=1; fading=setInterval(()=>{ v-=0.05; try{audio.volume=Math.max(0,v)}catch(e){}
+      if(v<=0){ clearInterval(fading); fading=null; audio.pause(); try{audio.volume=1}catch(e){} resetSleep(); msg.textContent='おやすみなさい'; } },500);
+  }
+}
+sleepBtn.onclick=()=>{
+  if(fading){ clearInterval(fading); fading=null; try{audio.volume=1}catch(e){} }
+  sleepIdx=(sleepIdx+1)%SLEEP.length; const m=SLEEP[sleepIdx];
+  deadline=m>0?Date.now()+m*60000:null; showSleep();
+  msg.textContent=m===0?'タイマーを切りました':m===-1?'いまの話が終わったら止めます':m+'分後にゆっくり止めます';
+};
+setInterval(()=>{ if(deadline) showSleep(); checkSleep(); },1000);
+</script>
+</body>
+</html>
