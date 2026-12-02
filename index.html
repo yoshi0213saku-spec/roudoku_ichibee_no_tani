@@ -202,7 +202,7 @@ function mark(){
 }
 
 /* はじめから最後まで続けて再生する */
-async function load(i, autoplay){
+function load(i, autoplay){
   if(i<0 || i>=EPISODES.length) return;
   cur=i; setupParas(); userScrollAt=0; msg.textContent='';
   const ep=EPISODES[i];
@@ -210,12 +210,21 @@ async function load(i, autoplay){
   document.getElementById('ep'+i).scrollIntoView({behavior:'smooth', block:'start'});
   userScrollAt=Date.now()-3500;
   mark();
-  const u=await findAudio(ep);
-  if(cur!==i) return;
-  if(!u){ audio.removeAttribute('src'); playBtn.textContent='▶'; msg.textContent='この話の音声はまだ入っていません（'+ep.id+'.mp3）'; return; }
-  audio.src=u;
-  if(autoplay){ audio.play().catch(()=>{}); }
+  /* 音声の場所がもう分かっていれば、待たずにすぐ鳴らす（スマホで次の話へ続けるため） */
+  if(urls[ep.id]!==undefined){ start(i, urls[ep.id], autoplay); return; }
+  findAudio(ep).then(u=>{ if(cur===i) start(i, u, autoplay); });
 }
+function start(i, u, autoplay){
+  const ep=EPISODES[i];
+  if(!u){ audio.removeAttribute('src'); playBtn.textContent='▶'; msg.textContent='この話の音声はまだ入っていません（'+ep.id+'.mp3）'; return; }
+  if(audio.getAttribute('src')!==u){ audio.src=u; audio.load(); } else { audio.currentTime=0; }
+  if(autoplay){
+    const pr=audio.play();
+    if(pr) pr.catch(()=>{ playBtn.textContent='▶'; msg.textContent='▶ を押すと、続きを再生します'; });
+  }
+}
+/* ページを開いたら、すべての話の音声の場所を先に調べておく */
+(async()=>{ for(const ep of EPISODES){ await findAudio(ep); } })();
 
 document.getElementById('playall').onclick=()=>{ load(0,true); };
 playBtn.onclick=()=>{
