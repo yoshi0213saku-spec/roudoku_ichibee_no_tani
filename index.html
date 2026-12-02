@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>市兵衛の谷 ― 常源寺ものがたり</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#141c1a; --ink:#eef0e8; --sub:#a9b8ad;
@@ -15,10 +18,11 @@
     background:
       repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 9px),
       linear-gradient(180deg,#1b2824,#0e1412);
-    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","MS PMincho",serif;
+    font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","MS PMincho",serif;
     line-height:1.9; -webkit-text-size-adjust:100%; min-height:100vh;
   }
   .wrap{max-width:680px; margin:0 auto; padding:18px 18px 170px}
+  .back,.playall,.readbtn,.player,.player button,.list .no,.list .mark{font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif !important}
   .back{
     display:inline-block; font-size:16px; color:var(--ink); text-decoration:none;
     border:1px solid var(--line); border-radius:30px; padding:8px 20px; background:rgba(0,0,0,.35);
@@ -34,7 +38,7 @@
   .book .author{position:absolute; left:8%; bottom:4%; color:#fbf1e0; font-weight:700;
     font-size:min(4.2vw,19px); letter-spacing:.2em; text-shadow:0 1px 8px rgba(0,0,0,.8)}
   .series{text-align:center; color:var(--gold); font-weight:700; letter-spacing:.3em; margin-top:26px; font-size:17px}
-  h1{text-align:center; font-size:min(7vw,32px); margin:4px 0 0; letter-spacing:.08em; font-weight:700; white-space:nowrap}
+  h1{text-align:center; font-size:min(7vw,32px); margin:26px 0 0; letter-spacing:.08em; font-weight:700; white-space:nowrap}
   .subtitle{text-align:center; color:var(--sub); font-size:17px; letter-spacing:.08em}
   .desc{font-size:17px; margin:18px 0 22px; line-height:2}
   .playall{
@@ -89,16 +93,15 @@
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="/roudoku_riaru_hondana/">‹ 本棚にもどす</a>
+  <a class="back" href="https://yoshi0213saku-spec.github.io/roudoku_riaru_hondana/">‹ 本棚にもどす</a>
 
   <div class="book" aria-label="市兵衛の谷　常源寺ものがたりの表紙">
     <div class="edge"></div>
     <div class="cover"><img src="images/ichibee_no_tani.png" alt="夜明け前の谷と、旗をかかげて川べりを行く騎馬の武将。題字「市兵衛の谷 常源寺ものがたり」、作 中島義健" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='ichibee_no_tani.png'}"></div>
   </div>
 
-  <div class="series">常源寺ものがたり　第二話</div>
-  <h1>市兵衛の谷</h1>
-  <div class="subtitle">常源寺ものがたり</div>
+    <h1>市兵衛の谷</h1>
+  <div class="subtitle">常源寺ものがたり　「はじめに」と全五話</div>
 
   <p class="desc">常源寺を開いた戦国の武将、相木市兵衛の生涯をたどる五つの朗読です。「はじめに」で時代とお話を紹介し、第一話から第五話まで続けて流れます。</p>
 
@@ -111,7 +114,7 @@
   <footer>
     この朗読は、相木市兵衛について残された記録や言い伝え<br>（「常源寺 時を越えて」の「相木市兵衛物語」など）をもとにした創作です。<br>
     場面や会話は、資料に残る言い伝えから思いえがいたものです。<br>
-    <a class="back" href="/roudoku_riaru_hondana/">‹ 本棚にもどす</a>
+    <a class="back" href="https://yoshi0213saku-spec.github.io/roudoku_riaru_hondana/">‹ 本棚にもどす</a>
   </footer>
 </div>
 
@@ -270,6 +273,11 @@ audio.addEventListener('ended', ()=>{
   if(cont && cur<EPISODES.length-1){ load(cur+1,true); }
   else if(cur>=EPISODES.length-1){ playBtn.textContent='▶'; nowttl.textContent='『市兵衛の谷』おわりまで聞きました'; }
 });
+
+/* 本棚の目次から（#ep1 など）ひらいた時は、その話から */
+function fromHash(){ const m=location.hash.match(/^#ep(\d+)$/); if(m && +m[1]<EPISODES.length) load(+m[1],false); }
+window.addEventListener("hashchange",fromHash);
+setTimeout(fromHash,200);
 
 /* おやすみタイマー */
 const SLEEP=[0,15,20,30,-1];
